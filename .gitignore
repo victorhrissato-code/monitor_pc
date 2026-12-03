@@ -1,0 +1,4 @@
+# zip original do LibreHardwareMonitor (o conteúdo já está extraído em vendor/lhm)
+vendor/*.zip
+# registros de teste
+tools/*.log

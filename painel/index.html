@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor do PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fundo:#040b1c; --painel:#07173a; --linha:#17bfe6; --ciano:#6fe6ff; --azul:#1e8fff; --azul-esc:#173a86;
+  --branco:#f2fbff; --rosa:#ff2d8a; --roxo:#7a4dff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--fundo);overflow:hidden}
+body{font-family:'Orbitron','Bahnschrift','Segoe UI',sans-serif;color:var(--ciano);user-select:none}
+#palco{position:absolute;left:50%;top:50%;width:1724px;height:1000px;transform-origin:center;
+  background:
+    linear-gradient(rgba(30,110,200,.07) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(30,110,200,.07) 1px,transparent 1px) 0 0/40px 40px,
+    radial-gradient(ellipse at 50% 48%,#0a1d4a 0%,#040b1c 62%);}
+.p{position:absolute;--c:18px;background:var(--linha);
+  clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));}
+.p::before{content:"";position:absolute;inset:2px;background:linear-gradient(160deg,#0a1f4d,#06122e);
+  clip-path:polygon(calc(var(--c) - 1px) 0,100% 0,100% calc(100% - var(--c) + 1px),calc(100% - var(--c) + 1px) 100%,0 100%,0 calc(var(--c) - 1px));}
+.p>*{position:relative}
+.rot{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ciano);opacity:.9}
+.b{color:var(--branco)}
+.abs{position:absolute}
+.dir{text-align:right}
+/* topo */
+#pc{left:16px;top:16px;width:390px;height:110px;padding:18px 24px}
+#pc .nome{font-size:30px;color:var(--branco);margin-top:8px;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#titulo{left:424px;top:16px;width:450px;height:54px;display:flex;align-items:center;justify-content:center}
+#titulo span{font-size:19px;letter-spacing:3px}
+.un{width:164px;height:58px;--c:10px;padding:7px 12px}
+.un .l{font-size:12px;color:var(--rosa)}
+.un .pct{position:absolute;right:12px;top:5px;font-size:23px;color:var(--branco)}
+.un .liv{position:absolute;left:12px;bottom:6px;font-size:8.5px;letter-spacing:1px}
+.un .gb{position:absolute;right:12px;bottom:6px;font-size:9.5px;color:var(--branco)}
+.un .fio{position:absolute;left:12px;right:12px;top:33px;height:2px;background:var(--azul-esc)}
+.un .fio i{display:block;height:100%;background:var(--ciano)}
+#temps{left:1420px;top:16px;width:290px;height:120px;padding:14px 22px}
+#temps .ln{display:flex;align-items:center;justify-content:space-between;height:46px}
+#temps .tag{border:1.5px solid var(--linha);font-size:10px;padding:9px 7px;letter-spacing:1px}
+#temps .v{font-size:27px;color:var(--branco)}
+/* históricos */
+.hist{width:540px;height:120px;padding:12px 16px 26px}
+.hist .grupos{display:flex;gap:22px;height:100%;align-items:flex-end}
+.hist .g{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%}
+.hist .g i{flex:1;background:linear-gradient(#59dcff,#1e8fff);min-height:2px}
+.hist .leg{position:absolute;left:16px;right:16px;bottom:7px;display:flex;gap:22px}
+.hist .leg span{flex:1;text-align:center;font-size:8.5px;letter-spacing:1px}
+.sub{font-size:9px;letter-spacing:1.5px;top:270px}
+/* painéis cpu/gpu */
+.grande{width:540px;height:326px;padding:18px 20px}
+.grande h2{font-size:15px;font-weight:500;color:var(--ciano);letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grande .fio{height:1px;background:var(--linha);opacity:.6;margin:12px 0 8px;width:62%}
+.mhz{font-size:25px;color:var(--branco);white-space:nowrap}
+.graf{border:1px solid var(--azul);background:rgba(10,30,80,.6)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:1px}
+.kv b{font-weight:500;color:var(--branco);font-size:14px}
+/* ram */
+#ram{left:16px;top:636px;width:410px;height:260px;padding:20px 22px}
+#ram h2{font-size:21px;font-weight:500;letter-spacing:2px}
+.barra{height:16px;border:1px solid var(--azul);margin-top:7px;background:rgba(10,30,80,.6)}
+.barra i{display:block;height:100%}
+/* relógio */
+#rel{left:1310px;top:636px;width:400px;height:260px;padding:18px 24px}
+#hora{font-size:36px;color:var(--branco);letter-spacing:2px}
+#data{font-size:13px;margin:8px 0 6px;text-align:center}
+#rel .fio{height:1px;background:var(--linha);opacity:.6;margin-bottom:12px}
+#rel .kv{margin-top:9px}
+/* rede */
+#rede{left:610px;top:924px;width:506px;height:56px;--c:22px;display:flex;align-items:center;justify-content:space-evenly}
+#rede span{font-size:14px;letter-spacing:2px}
+#rede b{font-weight:500;color:var(--branco);margin-left:14px}
+#aviso{left:16px;top:932px;width:570px;font-size:10px;line-height:1.6;letter-spacing:.8px;color:#ffc46b;display:none}
+#sair,#encher{right:14px;top:946px;font:inherit;font-size:10px;letter-spacing:1.5px;color:var(--ciano);background:none;border:1px solid var(--azul-esc);padding:8px 12px;cursor:pointer;opacity:.55}
+#encher{right:122px;display:none}
+#sair:hover,#encher:hover{opacity:1;border-color:var(--linha)}
+/* posicoes no arranjo deitado (1724x1000) */
+#unidades{left:894px;top:12px;width:512px;height:124px}
+#hp-cpu{left:16px;top:144px} #hp-gpu{left:1168px;top:144px}
+#sub-cpu{left:20px} #sub-gpu{right:20px}
+#p-cpu{left:16px;top:290px} #p-gpu{left:1168px;top:290px}
+#centro{left:584px;top:200px}
+#g-ram{left:434px;top:680px} #g-placa{left:1140px;top:680px}
+/* arranjo em pe (1000x1760), para monitor na vertical */
+.vert #titulo{left:16px;top:16px;width:968px}
+.vert #pc{top:86px}
+.vert #unidades{left:472px;top:84px}
+.vert .hist{width:476px}
+.vert #hp-cpu{left:16px;top:226px} .vert #hp-gpu{left:508px;top:226px}
+.vert .sub{top:352px}
+.vert #centro{left:220px;top:376px}
+.vert .grande{transform:scale(.88);transform-origin:0 0}
+.vert #p-cpu{left:16px;top:950px} .vert #p-gpu{left:508px;top:950px}
+.vert #ram{top:1256px} .vert #g-ram{left:430px;top:1310px}
+.vert #rel{left:584px;top:1256px}
+.vert #g-placa{left:16px;top:1536px}
+.vert #temps{left:190px;top:1552px}
+.vert #rede{left:500px;top:1584px;width:484px}
+.vert #aviso{top:1704px;width:640px}
+.vert #sair,.vert #encher{top:1712px}
+svg text{font-family:inherit}
+#alca{display:none;position:fixed;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;z-index:9;
+  background:linear-gradient(135deg,transparent 50%,rgba(23,191,230,.55) 50%,rgba(23,191,230,.55) 58%,transparent 58%,transparent 72%,rgba(23,191,230,.55) 72%,rgba(23,191,230,.55) 80%,transparent 80%)}
+</style>
+</head>
+<body>
+<div id="palco">
+  <div class="p" id="pc"><div class="rot">Computador</div><div class="nome" id="pc-nome">—</div></div>
+  <div class="p" id="titulo"><span>MONITOR DO SISTEMA</span></div>
+  <div class="abs" id="unidades"></div>
+  <div class="p" id="temps">
+    <div class="ln"><span class="tag">SSD</span><span class="v" id="t-ssd">—</span></div>
+    <div class="ln"><span class="tag">HDD</span><span class="v" id="t-hdd">—</span></div>
+  </div>
+
+  <div class="p hist" id="hp-cpu"><div class="grupos" id="h-cpu"></div><div class="leg"><span>CPU %</span><span>CPU °C</span><span>CPU W</span></div></div>
+  <div class="abs sub" id="sub-cpu">UNIDADE CENTRAL DE PROCESSAMENTO</div>
+  <div class="p hist" id="hp-gpu"><div class="grupos" id="h-gpu"></div><div class="leg"><span>GPU %</span><span>GPU °C</span><span>GPU W</span></div></div>
+  <div class="abs sub dir" id="sub-gpu">UNIDADE DE PROCESSAMENTO GRÁFICO</div>
+
+  <div class="p grande" id="p-cpu">
+    <h2 id="cpu-nome">—</h2><div class="fio"></div><div class="rot" style="font-size:9px">Processador</div>
+    <div class="abs" id="g-vcore" style="left:20px;top:128px"></div>
+    <div class="abs mhz" id="cpu-mhz" style="left:150px;top:112px">—</div>
+    <svg class="abs graf" id="s-cpu" style="left:150px;top:158px" width="150" height="74" viewBox="0 0 150 74" preserveAspectRatio="none"></svg>
+    <div class="abs" id="g-cputemp" style="left:322px;top:92px"></div>
+  </div>
+
+  <svg class="abs" id="centro" width="560" height="560" viewBox="-280 -280 560 560"></svg>
+
+  <div class="p grande" id="p-gpu">
+    <h2 id="gpu-nome">—</h2><div class="fio"></div><div class="rot" style="font-size:9px">Placa de vídeo</div>
+    <div class="abs" id="g-gpu" style="left:14px;top:86px"></div>
+    <div class="abs" style="left:236px;top:76px;width:282px">
+      <div class="kv"><span>VRAM</span><b id="gpu-vram">—</b></div>
+      <div class="kv" style="margin-top:14px"><span>VENTOINHA</span><b id="gpu-vent">—</b></div>
+      <div class="mhz" id="gpu-mhz" style="margin-top:12px">—</div>
+    </div>
+    <svg class="abs graf" id="s-gpu" style="left:236px;top:186px" width="150" height="74" viewBox="0 0 150 74" preserveAspectRatio="none"></svg>
+    <div class="abs" id="g-gputemp" style="left:404px;top:166px"></div>
+  </div>
+
+  <div class="p" id="ram">
+    <h2>MEMÓRIA RAM</h2>
+    <div class="rot b" id="ram-tipo" style="margin:10px 0 22px">—</div>
+    <div class="kv"><span style="font-size:9px">EM USO</span><b id="ram-uso">—</b></div>
+    <div class="barra"><i id="ram-b1" style="background:linear-gradient(90deg,#1e8fff,#59dcff)"></i></div>
+    <div class="kv" style="margin-top:20px"><span style="font-size:9px">DISPONÍVEL</span><b id="ram-liv">—</b></div>
+    <div class="barra"><i id="ram-b2" style="background:linear-gradient(90deg,#22c8ff,#7a4dff 60%,#ff2d8a)"></i></div>
+  </div>
+  <div class="abs" id="g-ram"></div>
+  <div class="abs" id="g-placa"></div>
+
+  <div class="p" id="rel">
+    <div id="hora">--:--:--</div><div id="data">—</div><div class="fio"></div>
+    <div class="kv"><span>FPS</span><b id="fps">—</b></div>
+    <div class="kv"><span>TELA</span><b id="hz">—</b></div>
+    <div class="kv"><span>LIGADO HÁ</span><b id="lig">—</b></div>
+    <div class="kv"><span>MOUSE</span><b id="mouse">—</b></div>
+  </div>
+
+  <div class="p" id="rede"><span>UL<b id="ul">—</b></span><span>DL<b id="dl">—</b></span></div>
+  <div class="abs" id="aviso"></div>
+  <button class="abs" id="encher" title="Ocupa o monitor inteiro (clique de novo para voltar)">TELA CHEIA</button>
+  <button class="abs" id="sair" title="Fecha o painel e desliga o coletor">ENCERRAR</button>
+</div>
+<div id="alca" title="Puxe para mudar o tamanho"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, pai) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; };
+const txt = (v, suf = '') => (v === null || v === undefined) ? '—' : v + suf;
+const milhar = v => (v === null || v === undefined) ? '—' : Math.round(v).toLocaleString('pt-BR').replace(/\./g, '');
+
+/* ---- escala: o palco de 1724x1000 cabe inteiro na janela ---- */
+function escalar() {
+  const lw = document.documentElement.clientWidth, la = document.documentElement.clientHeight;
+  const vert = la > lw, L = vert ? 1000 : 1724, A = vert ? 1760 : 1000;
+  const p = $('palco'); p.classList.toggle('vert', vert); p.style.width = L + 'px'; p.style.height = A + 'px';
+  const s = Math.min(lw / L, la / A);
+  $('palco').style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', escalar); new ResizeObserver(escalar).observe(document.documentElement); escalar();
+
+/* ---- mostrador redondo ---- */
+function mostrador(id, tam, rotulo, max, casas = 0) {
+  const r = tam / 2, svg = el('svg', { width: tam, height: tam, viewBox: `${-r} ${-r} ${tam} ${tam}` }, $(id));
+  el('circle', { r: r - 2, fill: 'rgba(7,23,58,.85)', stroke: '#17bfe6', 'stroke-width': 2 }, svg);
+  const ra = r * 0.74, esp = r * 0.17, volta = 2 * Math.PI * ra, arco = volta * 0.75;
+  const base = { r: ra, fill: 'none', 'stroke-width': esp, transform: 'rotate(135)' };
+  el('circle', { ...base, stroke: '#173a86', 'stroke-dasharray': `${arco} ${volta}` }, svg);
+  const prog = el('circle', { ...base, stroke: '#1e8fff', 'stroke-dasharray': `0 ${volta}` }, svg);
+  prog.style.transition = 'stroke-dasharray .6s';
+  el('circle', { r: r * 0.55, fill: 'none', stroke: '#17bfe6', 'stroke-width': 1.5 }, svg);
+  const t1 = el('text', { y: -r * 0.27, 'text-anchor': 'middle', 'font-size': Math.max(7, r * 0.11), fill: '#6fe6ff', 'letter-spacing': 1 }, svg);
+  t1.textContent = rotulo;
+  const t2 = el('text', { y: r * 0.2, 'text-anchor': 'middle', 'font-size': casas ? r * 0.26 : r * 0.44, fill: '#f2fbff' }, svg);
+  t2.textContent = '—';
+  return v => {
+    const ok = v !== null && v !== undefined;
+    t2.textContent = ok ? (casas ? v.toFixed(casas) : Math.round(v)) : '—';
+    prog.setAttribute('stroke-dasharray', `${ok ? arco * Math.max(0, Math.min(1, v / max)) : 0} ${volta}`);
+  };
+}
+const gVcore = mostrador('g-vcore', 104, 'VCORE', 1.6, 3);
+const gCpuTemp = mostrador('g-cputemp', 200, 'TEMP CPU', 100);
+const gGpu = mostrador('g-gpu', 200, 'GPU CORE %', 100);
+const gGpuTemp = mostrador('g-gputemp', 124, 'TEMP', 100);
+const gRam = mostrador('g-ram', 152, 'RAM %', 100);
+const gPlaca = mostrador('g-placa', 152, 'PLACA-MÃE °C', 100);
+
+/* ---- anel central ---- */
+const centro = $('centro'); const segs = [];
+(function () {
+  const arc = (r, a0, a1) => { const p = a => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+  for (let a = 0; a < 360; a += 6) { const p = (r, g) => [r * Math.cos(g * Math.PI / 180), r * Math.sin(g * Math.PI / 180)]; const [x0, y0] = p(a % 30 ? 268 : 262, a), [x1, y1] = p(274, a); el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#1e8fff', 'stroke-width': 1, opacity: .35 }, centro); }
+  [[-80, -20], [20, 100], [150, 250]].forEach(([a, b]) => el('path', { d: arc(252, a, b), fill: 'none', stroke: '#1e8fff', 'stroke-width': 3 }, centro));
+  el('circle', { r: 208, fill: 'none', stroke: '#16306b', 'stroke-width': 44 }, centro);
+  // 40 gomos: começam embaixo à esquerda e sobem no sentido horário
+  for (let i = 0; i < 40; i++) { const a0 = 130 + i * 7.6; segs.push(el('path', { d: arc(208, a0, a0 + 5.6), fill: 'none', stroke: '#22b4ff', 'stroke-width': 34, opacity: 0 }, centro)); }
+  el('circle', { r: 168, fill: 'none', stroke: '#7a4dff', 'stroke-width': 2 }, centro);
+  el('path', { d: arc(150, 160, 380), fill: 'none', stroke: '#22d4f5', 'stroke-width': 6 }, centro);
+  el('circle', { r: 118, fill: 'rgba(6,18,46,.9)', stroke: '#1e8fff', 'stroke-width': 3 }, centro);
+  el('polygon', { points: '150,-232 168,-226 152,-214', fill: '#22d4f5' }, centro);
+  el('polygon', { points: '-150,232 -168,226 -152,214', fill: '#22d4f5' }, centro);
+  const t = (y, s, c, v) => { const e = el('text', { y, 'text-anchor': 'middle', 'font-size': s, fill: c, 'letter-spacing': 2 }, centro); e.textContent = v; return e; };
+  t(-62, 14, '#6fe6ff', 'CPU'); t(72, 10, '#6fe6ff', 'UTILIZAÇÃO %');
+  centro._num = t(34, 86, '#ff2d8a', '—'); centro._num.setAttribute('font-weight', 700); centro._num.setAttribute('letter-spacing', 0);
+})();
+function anel(v) {
+  centro._num.textContent = v === null ? '—' : Math.round(v);
+  const n = Math.round((v || 0) / 100 * segs.length);
+  segs.forEach((s, i) => s.setAttribute('opacity', i < n ? (0.55 + 0.45 * i / Math.max(1, n - 1)) : 0));
+}
+
+/* ---- históricos ---- */
+const N = 16, hist = { cpu: [[], [], []], gpu: [[], [], []] }, linha = { cpu: [], gpu: [] };
+function barras(id, series, maximos) {
+  $(id).innerHTML = series.map((s, k) => '<div class="g">' + Array.from({ length: N }, (_, i) => {
+    const v = s[s.length - N + i]; const h = v === undefined || v === null ? 0 : Math.max(2, Math.min(100, v / maximos[k] * 100));
+    return `<i style="height:${h}%"></i>`;
+  }).join('') + '</div>').join('');
+}
+function grafico(id, dados) {
+  const svg = $(id); svg.innerHTML = '';
+  const v = dados.filter(x => x !== null); if (v.length < 2) return;
+  const min = Math.min(...v) * 0.9, max = Math.max(...v, min + 1) * 1.05;
+  const pts = v.map((x, i) => [150 - (v.length - 1 - i) * (150 / 59), 72 - (x - min) / (max - min) * 62]);
+  el('path', { d: `M${pts[0][0]} 74L${pts.map(p => p.join(' ')).join('L')}L150 74Z`, fill: 'rgba(122,77,255,.55)', stroke: '#9d7bff', 'stroke-width': 1 }, svg);
+}
+function guarda(lista, v, limite) { lista.push(v === undefined ? null : v); if (lista.length > limite) lista.shift(); }
+
+/* ---- unidades de disco ---- */
+function unidades(us) {
+  const livre = u => u.livreGB >= 1 ? Math.round(u.livreGB) + ' GB' : Math.round(u.livreGB * 1024) + ' MB';
+  $('unidades').innerHTML = us.slice(0, 6).map((u, i) => {
+    const x = (i % 3) * 174, y = Math.floor(i / 3) * 66;
+    return `<div class="p un" style="left:${x}px;top:${y}px"><span class="l">${u.letra}:</span>` + (u.pronto
+      ? `<span class="pct">${u.usoPct}%</span><div class="fio"><i style="width:${u.usoPct}%"></i></div><span class="liv">LIVRE</span><span class="gb">${livre(u)}</span>`
+      : `<div class="fio"></div>`) + `</div>`;
+  }).join('');
+}
+
+/* ---- atualização ---- */
+function pintar(d) {
+  $('pc-nome').textContent = d.pc;
+  unidades(d.unidades);
+  $('t-ssd').textContent = txt(d.discos.ssdC, ' °C'); $('t-hdd').textContent = txt(d.discos.hddC, ' °C');
+  $('cpu-nome').textContent = d.cpu.nome; $('cpu-mhz').textContent = txt(d.cpu.clockMHz, ' MHz');
+  gVcore(d.cpu.vcore); gCpuTemp(d.cpu.tempC); anel(d.cpu.usoPct);
+  $('gpu-nome').textContent = d.gpu.nome || '—'; $('gpu-mhz').textContent = txt(d.gpu.clockMHz, ' MHz');
+  $('gpu-vram').textContent = txt(d.gpu.vramMB, ' MB'); $('gpu-vent').textContent = txt(d.gpu.ventRPM, ' RPM');
+  gGpu(d.gpu.usoPct); gGpuTemp(d.gpu.tempC); gRam(d.ram.usoPct); gPlaca(d.placaMae.tempC);
+  $('ram-tipo').textContent = `${d.ram.totalGB} GB ${d.ram.tipo}`;
+  $('ram-uso').textContent = milhar(d.ram.usadaMB) + ' MB'; $('ram-liv').textContent = milhar(d.ram.livreMB) + ' MB';
+  $('ram-b1').style.width = (d.ram.usoPct || 0) + '%'; $('ram-b2').style.width = (100 - (d.ram.usoPct || 0)) + '%';
+  $('fps').textContent = txt(d.gpu.fps, ' FPS'); $('hz').textContent = txt(d.tela.hz, ' Hz');
+  $('lig').textContent = `${d.ligadoHa.dias}d ${d.ligadoHa.hms}`;
+  $('mouse').textContent = d.mouse ? (d.mouse.estimado ? '~' : '') + d.mouse.pct + '%' + (d.mouse.carregando ? ' ⚡' : '') : '—';
+  $('mouse').style.color = d.mouse && d.mouse.pct <= 15 && !d.mouse.carregando ? '#ff2d8a' : '';
+  $('ul').textContent = d.rede.ulKBs.toFixed(1) + ' KB/s'; $('dl').textContent = d.rede.dlKBs.toFixed(1) + ' KB/s';
+
+  [d.cpu.usoPct, d.cpu.tempC, d.cpu.watts].forEach((v, k) => guarda(hist.cpu[k], v, N));
+  [d.gpu.usoPct, d.gpu.tempC, d.gpu.watts].forEach((v, k) => guarda(hist.gpu[k], v, N));
+  barras('h-cpu', hist.cpu, [100, 100, 100]); barras('h-gpu', hist.gpu, [100, 100, 200]);
+  guarda(linha.cpu, d.cpu.clockMHz, 60); guarda(linha.gpu, d.gpu.clockMHz, 60);
+  grafico('s-cpu', linha.cpu); grafico('s-gpu', linha.gpu);
+
+  const a = $('aviso');
+  if (d.driver) a.style.display = 'none';
+  else {
+    a.style.display = 'block';
+    a.textContent = !d.admin ? 'Sem administrador: temperatura da CPU, VCore, placa-mãe e discos ficam sem valor. Abra pelo atalho "Monitor do PC" e aceite o pedido do Windows.'
+      : !d.pawnio ? 'Falta o driver PawnIO: abra uma vez vendor\\lhm\\LibreHardwareMonitor.exe como administrador e aceite a instalação.'
+      : 'Os sensores da CPU não responderam.';
+  }
+}
+function relogio() {
+  const n = new Date(), z = v => String(v).padStart(2, '0');
+  $('hora').textContent = `${z(n.getHours())}:${z(n.getMinutes())}:${z(n.getSeconds())}`;
+  $('data').textContent = `${z(n.getDate())}/${z(n.getMonth() + 1)}/${n.getFullYear()}`;
+}
+let ocupado = false;
+async function ciclo() {
+  relogio();
+  if (ocupado) return; ocupado = true;
+  try { const r = await fetch('/api/dados', { cache: 'no-store' }); pintar(await r.json()); }
+  catch (e) { $('aviso').style.display = 'block'; $('aviso').textContent = 'Coletor desligado. Abra de novo pelo atalho "Monitor do PC".'; }
+  finally { ocupado = false; }
+}
+/* ---- janela sem borda: arrastar pelo painel e redimensionar pelo canto ---- */
+const janela = window.chrome && window.chrome.webview;
+if (janela) {
+  $('alca').style.display = 'block'; $('encher').style.display = 'block';
+  $('encher').onclick = () => janela.postMessage('encher');
+  addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    janela.postMessage(e.target.id === 'alca' ? 'tamanho' : 'mover');
+  });
+}
+$('sair').onclick = async () => {
+  try { await fetch('/api/sair', { method: 'POST', headers: { 'X-Monitor': '1' } }); } catch (e) {}
+  if (janela) janela.postMessage('fechar'); else window.close();
+};
+ciclo(); setInterval(ciclo, 1000);
+</script>
+</body>
+</html>
